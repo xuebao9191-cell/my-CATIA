@@ -61,8 +61,9 @@ namespace CatiaAICADCAM
         private void InitializeUi()
         {
             Text = "CatiaAICADCAM — CATIA V5R20 智能建模·加工·G代码工作台 (Fanuc / 广数GSK)";
-            Size = new Size(1280, 820);
-            MinimumSize = new Size(1060, 680);
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            Size = new Size(1360, 850);
+            MinimumSize = new Size(1120, 700);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Microsoft YaHei UI", 9F);
             AllowDrop = true;
@@ -139,119 +140,120 @@ namespace CatiaAICADCAM
             statusPanel.Controls.Add(_lblStatus);
 
             // === MAIN SPLIT ===
-            var split = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 470, FixedPanel = FixedPanel.Panel1 };
+            var split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1, SplitterWidth = 6 };
 
             // --- LEFT PANEL ---
-            var leftScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(10) };
-            int ly = 8;
+            var leftScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(10), BackColor = Color.FromArgb(249, 250, 252) };
+            int ly = 10;
+            int cw = 468;
 
             // Preset selector
-            var lblPre = new Label { Text = "快速演示预设（点选加载即测）：", Left = 10, Top = ly + 4, Width = 210, Font = new Font(Font, FontStyle.Bold) };
+            var lblPre = new Label { Text = "快速演示预设（点选加载即测）：", Left = 12, Top = ly + 4, Width = 220, Font = new Font(Font, FontStyle.Bold) };
             leftScroll.Controls.Add(lblPre);
-            _cmbPreset = new ComboBox { Left = 220, Top = ly, Width = 225, DropDownStyle = ComboBoxStyle.DropDownList };
+            _cmbPreset = new ComboBox { Left = 236, Top = ly, Width = 244, DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbPreset.SelectedIndexChanged += OnPresetChanged;
             leftScroll.Controls.Add(_cmbPreset);
-            ly += 34;
+            ly += 36;
 
             // User natural language description
-            leftScroll.Controls.Add(new Label { Text = "1. 输入零件描述与加工要求（支持自然语言）：", Left = 10, Top = ly, Width = 435, Font = new Font(Font, FontStyle.Bold) });
+            leftScroll.Controls.Add(new Label { Text = "1. 输入零件描述与加工要求（支持自然语言）：", Left = 12, Top = ly, Width = cw, Font = new Font(Font, FontStyle.Bold) });
             ly += 22;
             _txtPrompt = new TextBox
             {
-                Left = 10, Top = ly, Width = 435, Height = 105, Multiline = true, ScrollBars = ScrollBars.Vertical,
+                Left = 12, Top = ly, Width = cw, Height = 106, Multiline = true, ScrollBars = ScrollBars.Vertical,
                 Text = "做一个100x80x20mm的铝合金安装板，中心铣一个50x36深8mm四角R5的圆角矩形型腔，四角对称打4个直径8mm通孔（中心距76x56）。需要顶面面铣、型腔粗精铣和四角钻孔加工，输出G代码。"
             };
             leftScroll.Controls.Add(_txtPrompt);
-            ly += 112;
+            ly += 114;
 
             // Image upload area
-            var grpImg = new GroupBox { Text = "2. 工程图纸 / 零件照片（可选，支持直接拖入窗口）", Left = 10, Top = ly, Width = 435, Height = 94 };
-            _picPreview = new PictureBox { Left = 10, Top = 20, Width = 96, Height = 64, BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
+            var grpImg = new GroupBox { Text = "2. 工程图纸 / 零件照片（可选，支持直接拖入窗口）", Left = 12, Top = ly, Width = cw, Height = 98 };
+            _picPreview = new PictureBox { Left = 10, Top = 22, Width = 96, Height = 66, BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
             grpImg.Controls.Add(_picPreview);
-            _lblImageInfo = new Label { Text = "未选择图片（传图可用视觉 API 或免 Key 网页 AI）", Left = 116, Top = 22, Width = 308, Height = 32, ForeColor = Color.DimGray };
+            _lblImageInfo = new Label { Text = "未选择图片（传图可用视觉 API 或免 Key 网页 AI）", Left = 116, Top = 22, Width = 340, Height = 34, ForeColor = Color.DimGray };
             grpImg.Controls.Add(_lblImageInfo);
-            var btnPickImg = new Button { Text = "选择图片...", Left = 116, Top = 56, Width = 100, Height = 26 };
+            var btnPickImg = new Button { Text = "选择图片...", Left = 116, Top = 58, Width = 108, Height = 28 };
             btnPickImg.Click += OnPickImage;
             grpImg.Controls.Add(btnPickImg);
-            var btnClearImg = new Button { Text = "清除图片", Left = 224, Top = 56, Width = 85, Height = 26 };
+            var btnClearImg = new Button { Text = "清除图片", Left = 232, Top = 58, Width = 92, Height = 28 };
             btnClearImg.Click += (s, e) => ClearImage();
             grpImg.Controls.Add(btnClearImg);
             leftScroll.Controls.Add(grpImg);
-            ly += 100;
+            ly += 106;
 
             // AI Settings Group
-            var grpAi = new GroupBox { Text = "3. AI 接口配置（DeepSeek API + 可选视觉API / 或免Key直接跳过）", Left = 10, Top = ly, Width = 435, Height = 210 };
-            int ay = 22;
-            grpAi.Controls.Add(new Label { Text = "接口预设:", Left = 10, Top = ay + 3, Width = 68 });
-            _cmbAiPreset = new ComboBox { Left = 80, Top = ay, Width = 165, DropDownStyle = ComboBoxStyle.DropDownList };
+            var grpAi = new GroupBox { Text = "3. AI 接口配置（DeepSeek API + 可选视觉API / 或免Key直接跳过）", Left = 12, Top = ly, Width = cw, Height = 222 };
+            int ay = 24;
+            grpAi.Controls.Add(new Label { Text = "接口预设:", Left = 10, Top = ay + 3, Width = 72 });
+            _cmbAiPreset = new ComboBox { Left = 84, Top = ay, Width = 195, DropDownStyle = ComboBoxStyle.DropDownList };
             _cmbAiPreset.Items.AddRange(new object[] { "DeepSeek", "通义千问 (DashScope)", "硅基流动 (SiliconFlow)", "自定义 OpenAI 兼容" });
             _cmbAiPreset.SelectedIndexChanged += OnAiPresetChanged;
             grpAi.Controls.Add(_cmbAiPreset);
 
-            var btnSaveCfg = new Button { Text = "保存配置", Left = 345, Top = ay - 1, Width = 78, Height = 25 };
+            var btnSaveCfg = new Button { Text = "保存配置", Left = 372, Top = ay - 1, Width = 84, Height = 26 };
             btnSaveCfg.Click += (s, e) => { SaveUiToConfig(); AppendLog("配置已保存到 config.json。"); };
             grpAi.Controls.Add(btnSaveCfg);
-            ay += 28;
-
-            grpAi.Controls.Add(new Label { Text = "Base URL:", Left = 10, Top = ay + 3, Width = 68 });
-            _txtApiBase = new TextBox { Left = 80, Top = ay, Width = 343 };
-            grpAi.Controls.Add(_txtApiBase);
-            ay += 26;
-
-            grpAi.Controls.Add(new Label { Text = "模型名称:", Left = 10, Top = ay + 3, Width = 68 });
-            _txtModel = new TextBox { Left = 80, Top = ay, Width = 135 };
-            grpAi.Controls.Add(_txtModel);
-            grpAi.Controls.Add(new Label { Text = "API Key:", Left = 220, Top = ay + 3, Width = 54 });
-            _txtApiKey = new TextBox { Left = 275, Top = ay, Width = 148, UseSystemPasswordChar = true };
-            grpAi.Controls.Add(_txtApiKey);
             ay += 30;
 
-            grpAi.Controls.Add(new Label { Text = "── 视觉识图兼容接口（传图时若主接口为 DeepSeek 自动切换）──", Left = 10, Top = ay, Width = 415, ForeColor = Color.SteelBlue });
-            ay += 20;
-
-            grpAi.Controls.Add(new Label { Text = "视觉URL:", Left = 10, Top = ay + 3, Width = 68 });
-            _txtVisionBase = new TextBox { Left = 80, Top = ay, Width = 343 };
-            grpAi.Controls.Add(_txtVisionBase);
-            ay += 26;
-
-            grpAi.Controls.Add(new Label { Text = "视觉模型:", Left = 10, Top = ay + 3, Width = 68 });
-            _txtVisionModel = new TextBox { Left = 80, Top = ay, Width = 135 };
-            grpAi.Controls.Add(_txtVisionModel);
-            grpAi.Controls.Add(new Label { Text = "视觉Key:", Left = 220, Top = ay + 3, Width = 54 });
-            _txtVisionKey = new TextBox { Left = 275, Top = ay, Width = 148, UseSystemPasswordChar = true };
-            grpAi.Controls.Add(_txtVisionKey);
+            grpAi.Controls.Add(new Label { Text = "Base URL:", Left = 10, Top = ay + 3, Width = 72 });
+            _txtApiBase = new TextBox { Left = 84, Top = ay, Width = 372 };
+            grpAi.Controls.Add(_txtApiBase);
             ay += 28;
 
-            grpAi.Controls.Add(new Label { Text = "提示：无 API Key 请直接点下方【免Key模式】按钮零成本使用！", Left = 10, Top = ay, Width = 415, ForeColor = Color.DarkGreen });
+            grpAi.Controls.Add(new Label { Text = "模型名称:", Left = 10, Top = ay + 3, Width = 72 });
+            _txtModel = new TextBox { Left = 84, Top = ay, Width = 148 };
+            grpAi.Controls.Add(_txtModel);
+            grpAi.Controls.Add(new Label { Text = "API Key:", Left = 240, Top = ay + 3, Width = 58 });
+            _txtApiKey = new TextBox { Left = 300, Top = ay, Width = 156, UseSystemPasswordChar = true };
+            grpAi.Controls.Add(_txtApiKey);
+            ay += 32;
+
+            grpAi.Controls.Add(new Label { Text = "── 视觉识图兼容接口（传图时若主接口为 DeepSeek 自动切换）──", Left = 10, Top = ay, Width = 446, ForeColor = Color.SteelBlue });
+            ay += 22;
+
+            grpAi.Controls.Add(new Label { Text = "视觉URL:", Left = 10, Top = ay + 3, Width = 72 });
+            _txtVisionBase = new TextBox { Left = 84, Top = ay, Width = 372 };
+            grpAi.Controls.Add(_txtVisionBase);
+            ay += 28;
+
+            grpAi.Controls.Add(new Label { Text = "视觉模型:", Left = 10, Top = ay + 3, Width = 72 });
+            _txtVisionModel = new TextBox { Left = 84, Top = ay, Width = 148 };
+            grpAi.Controls.Add(_txtVisionModel);
+            grpAi.Controls.Add(new Label { Text = "视觉Key:", Left = 240, Top = ay + 3, Width = 58 });
+            _txtVisionKey = new TextBox { Left = 300, Top = ay, Width = 156, UseSystemPasswordChar = true };
+            grpAi.Controls.Add(_txtVisionKey);
+            ay += 30;
+
+            grpAi.Controls.Add(new Label { Text = "提示：无 API Key 请直接点下方【免Key模式】按钮零成本使用！", Left = 10, Top = ay, Width = 446, ForeColor = Color.DarkGreen });
             leftScroll.Controls.Add(grpAi);
-            ly += 218;
+            ly += 230;
 
             // Action Buttons
-            _btnAiGenerate = new Button { Text = "AI 生成建模与加工方案 (API)", Left = 10, Top = ly, Width = 212, Height = 36, BackColor = Color.FromArgb(45, 118, 210), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font(Font, FontStyle.Bold) };
+            _btnAiGenerate = new Button { Text = "AI 生成建模与加工方案 (API)", Left = 12, Top = ly, Width = 224, Height = 38, BackColor = Color.FromArgb(45, 118, 210), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font(Font, FontStyle.Bold) };
             _btnAiGenerate.Click += OnAiGenerateClick;
             leftScroll.Controls.Add(_btnAiGenerate);
 
-            _btnCopyPrompt = new Button { Text = "免Key：复制提示词", Left = 230, Top = ly, Width = 112, Height = 36, BackColor = Color.FromArgb(240, 173, 78), ForeColor = Color.Black, FlatStyle = FlatStyle.Flat };
+            _btnCopyPrompt = new Button { Text = "免Key：复制提示词", Left = 244, Top = ly, Width = 124, Height = 38, BackColor = Color.FromArgb(240, 173, 78), ForeColor = Color.Black, FlatStyle = FlatStyle.Flat };
             _btnCopyPrompt.Click += OnCopyKeylessPrompt;
             leftScroll.Controls.Add(_btnCopyPrompt);
 
-            _btnPasteJson = new Button { Text = "粘贴导入方案", Left = 348, Top = ly, Width = 97, Height = 36, BackColor = Color.FromArgb(230, 236, 245), FlatStyle = FlatStyle.Flat };
+            _btnPasteJson = new Button { Text = "粘贴导入方案", Left = 376, Top = ly, Width = 104, Height = 38, BackColor = Color.FromArgb(230, 236, 245), FlatStyle = FlatStyle.Flat };
             _btnPasteJson.Click += OnPasteJsonFromClipboard;
             leftScroll.Controls.Add(_btnPasteJson);
-            ly += 44;
+            ly += 46;
 
             _btnRunCatia = new Button
             {
                 Text = "▶ 一键在 CATIA V5R20 建模 + 生成加工 + 输出 G 代码",
-                Left = 10, Top = ly, Width = 435, Height = 44,
+                Left = 12, Top = ly, Width = cw, Height = 46,
                 BackColor = Color.FromArgb(32, 148, 86), ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat, Font = new Font("Microsoft YaHei UI", 10.5F, FontStyle.Bold)
             };
             _btnRunCatia.Click += OnRunInCatiaClick;
             leftScroll.Controls.Add(_btnRunCatia);
-            ly += 52;
+            ly += 54;
 
-            _btnRepair = new Button { Text = "报错自动修复（用 API 修复 / 免Key复制纠错提示词）", Left = 10, Top = ly, Width = 435, Height = 30, BackColor = Color.FromArgb(248, 236, 236), ForeColor = Color.DarkRed, FlatStyle = FlatStyle.Flat };
+            _btnRepair = new Button { Text = "报错自动修复（用 API 修复 / 免Key复制纠错提示词）", Left = 12, Top = ly, Width = cw, Height = 32, BackColor = Color.FromArgb(248, 236, 236), ForeColor = Color.DarkRed, FlatStyle = FlatStyle.Flat };
             _btnRepair.Click += OnRepairClick;
             leftScroll.Controls.Add(_btnRepair);
 
@@ -338,6 +340,20 @@ namespace CatiaAICADCAM
             Controls.Add(split);
             Controls.Add(topPanel);
             Controls.Add(statusPanel);
+
+            // Set SplitterDistance AFTER controls are added & layout sized so WinForms never clamps it to default 150px!
+            Load += (s, e) =>
+            {
+                try
+                {
+                    split.Panel1MinSize = 480;
+                    split.Panel2MinSize = 420;
+                    int targetDist = 515;
+                    if (split.Width > 950)
+                        split.SplitterDistance = targetDist;
+                }
+                catch { }
+            };
         }
 
         private string SelectedControllerCode()

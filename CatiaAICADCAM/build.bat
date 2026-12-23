@@ -9,7 +9,9 @@ if not exist "%CSC%" (
 )
 
 echo 正在编译 CatiaAICADCAM.exe ...
-"%CSC%" /nologo /target:winexe /optimize+ ^
+set ICON_ARG=
+if exist "%~dp0assets\thanos_icon.ico" set ICON_ARG=/win32icon:"%~dp0assets\thanos_icon.ico"
+"%CSC%" /nologo /target:winexe /optimize+ %ICON_ARG% ^
   /out:"%~dp0CatiaAICADCAM.exe" ^
   /reference:System.dll ^
   /reference:System.Core.dll ^
