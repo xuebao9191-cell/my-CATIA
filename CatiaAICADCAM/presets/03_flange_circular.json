@@ -1,0 +1,115 @@
+{
+  "part_name": "Flange_D100",
+  "description": "Ø100x20mm 圆盘法兰：顶部 Ø56 高 12mm 凸台，中心 Ø28 通孔，圆周均布 6xØ8.5 安装通孔（分度圆 PCD Ø78）。含外圆轮廓铣、中心圆腔铣与 6 孔钻削。",
+  "machine_type": "mill_3axis",
+  "material": "6061 Aluminum",
+  "stock": {
+    "shape": "cylinder",
+    "diameter": 104,
+    "length": 104,
+    "width": 104,
+    "height": 32,
+    "z_top": 32,
+    "z_safe": 65
+  },
+  "features": [
+    {
+      "type": "pad_circle",
+      "name": "Flange_Disc",
+      "cx": 0,
+      "cy": 0,
+      "diameter": 100,
+      "z_start": 0,
+      "height": 20
+    },
+    {
+      "type": "pad_circle",
+      "name": "Top_Boss",
+      "cx": 0,
+      "cy": 0,
+      "diameter": 56,
+      "z_start": 20,
+      "height": 12
+    },
+    {
+      "type": "pocket_circle",
+      "name": "Center_Bore",
+      "cx": 0,
+      "cy": 0,
+      "diameter": 28,
+      "z_top": 32,
+      "depth": 32
+    },
+    {
+      "type": "hole_pattern_circular",
+      "name": "Bolt_Hole",
+      "cx": 0,
+      "cy": 0,
+      "pcd": 78,
+      "count": 6,
+      "start_angle_deg": 0,
+      "z_top": 20,
+      "diameter": 8.5,
+      "depth": 20,
+      "through": true,
+      "hole_type": "simple"
+    }
+  ],
+  "machining": [
+    {
+      "type": "contour_circle",
+      "name": "OP10_Boss_OD",
+      "tool_number": 1,
+      "tool_type": "endmill",
+      "tool_diameter": 10,
+      "side": "outside",
+      "cx": 0,
+      "cy": 0,
+      "diameter": 56,
+      "z_top": 32,
+      "z_bottom": 20,
+      "stepdown": 3,
+      "spindle_rpm": 2800,
+      "feed_cut": 420,
+      "feed_plunge": 150
+    },
+    {
+      "type": "pocket_circle",
+      "name": "OP20_Center_Bore_D28",
+      "tool_number": 1,
+      "tool_type": "endmill",
+      "tool_diameter": 10,
+      "cx": 0,
+      "cy": 0,
+      "diameter": 28,
+      "z_top": 32,
+      "z_bottom": 0,
+      "stepdown": 4,
+      "stepover": 6,
+      "spindle_rpm": 2800,
+      "feed_cut": 380,
+      "feed_plunge": 120
+    },
+    {
+      "type": "drill",
+      "name": "OP30_Drill_6xD8_5",
+      "tool_number": 2,
+      "tool_type": "drill",
+      "tool_diameter": 8.5,
+      "z_top": 20,
+      "depth": 20,
+      "through": true,
+      "peck_depth": 4,
+      "spindle_rpm": 1400,
+      "feed_cut": 110,
+      "hole_feature_names": [
+        "Bolt_Hole_1",
+        "Bolt_Hole_2",
+        "Bolt_Hole_3",
+        "Bolt_Hole_4",
+        "Bolt_Hole_5",
+        "Bolt_Hole_6"
+      ]
+    }
+  ]
+}

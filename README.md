@@ -4,6 +4,7 @@ CATIA V5 二次开发脚本（VBA / EKL）、学习笔记与模型归档示例�
 
 ## 从这里开始
 
+- [**CatiaAICADCAM 桌面软件（AI 建模 + 加工 + Fanuc/广数 GSK G 代码）**](CatiaAICADCAM/README.md)：免安装 Windows 原生软件（`CatiaAICADCAM/CatiaAICADCAM.exe`），支持 DeepSeek API、视觉识图 API 与免 Key 模式，已在 CATIA V5R20 实机联调通过。
 - [导入与启动指南](IMPORT_GUIDE.md)：VBA、EKL、模型文件分别如何加载。
 - [VBA 脚本目录](scripts/VBA/)：CATIA 自动化宏。
 - [EKL 示例说明](scripts/EKL/README.md)：知识工程示例状态与验证方式。

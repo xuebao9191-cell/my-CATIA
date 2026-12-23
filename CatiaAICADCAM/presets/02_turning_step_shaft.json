@@ -1,0 +1,98 @@
+{
+  "part_name": "StepShaft_D56x80",
+  "description": "车削三阶梯轴（45号钢，毛坯 Ø60x85mm）：Ø30长25mm（带4mm宽退刀槽 Ø25）+ Ø44长30mm + Ø56长25mm，端面中心钻 Ø10深20mm。输出车床端面、外圆粗精车、切槽与中心钻 G 代码。",
+  "machine_type": "lathe_2axis",
+  "material": "45# Steel",
+  "stock": {
+    "shape": "cylinder",
+    "diameter": 60,
+    "length": 85,
+    "height": 85,
+    "z_top": 0,
+    "z_safe": 50
+  },
+  "features": [
+    {
+      "type": "shaft_revolve",
+      "name": "Main_StepShaft",
+      "profile": [
+        [0, 0],
+        [0, 15],
+        [-25, 15],
+        [-25, 22],
+        [-55, 22],
+        [-55, 28],
+        [-80, 28],
+        [-80, 0]
+      ]
+    },
+    {
+      "type": "groove_revolve",
+      "name": "Undercut_Groove",
+      "profile": [
+        [-21, 15],
+        [-25, 15],
+        [-25, 12.5],
+        [-21, 12.5]
+      ]
+    }
+  ],
+  "machining": [
+    {
+      "type": "turn_face",
+      "name": "OP10_Turn_EndFace",
+      "tool_number": 1,
+      "tool_type": "turn_od",
+      "outer_diam": 60,
+      "inner_diam": 0,
+      "z_start": 1.0,
+      "z_end": 0.0,
+      "stepdown": 0.5,
+      "spindle_rpm": 800,
+      "feed_cut": 0.15
+    },
+    {
+      "type": "turn_od",
+      "name": "OP20_Turn_OD_RoughFinish",
+      "tool_number": 1,
+      "tool_type": "turn_od",
+      "outer_diam": 60,
+      "stepdown": 1.5,
+      "finish_allowance": 0.3,
+      "spindle_rpm": 800,
+      "feed_cut": 0.2,
+      "profile": [
+        [0, 30],
+        [-25, 30],
+        [-25, 44],
+        [-55, 44],
+        [-55, 56],
+        [-80, 56]
+      ]
+    },
+    {
+      "type": "turn_groove",
+      "name": "OP30_Turn_Groove_W4",
+      "tool_number": 2,
+      "tool_type": "turn_groove",
+      "tool_width": 3,
+      "z_pos": -25,
+      "width": 4,
+      "outer_diam": 30,
+      "groove_diam": 25,
+      "spindle_rpm": 500,
+      "feed_cut": 0.08
+    },
+    {
+      "type": "turn_drill",
+      "name": "OP40_Center_Drill_D10",
+      "tool_number": 3,
+      "tool_type": "drill",
+      "tool_diameter": 10,
+      "depth": 20,
+      "peck_depth": 5,
+      "spindle_rpm": 600,
+      "feed_cut": 0.1
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "part_name": "MountPlate_100x80",
+  "description": "100x80x20mm 铝合金安装板：中心 50x36 深 8mm 四角 R5 圆角矩形型腔，四角对称 4xØ8 通孔（孔距 76x56）。包含顶面面铣、分层环切型腔铣削与四角深孔啄钻。",
+  "machine_type": "mill_3axis",
+  "material": "6061 Aluminum",
+  "stock": {
+    "shape": "box",
+    "length": 100,
+    "width": 80,
+    "height": 20,
+    "z_top": 20,
+    "z_safe": 50
+  },
+  "features": [
+    {
+      "type": "pad_rect",
+      "name": "Base_Plate",
+      "cx": 0,
+      "cy": 0,
+      "length": 100,
+      "width": 80,
+      "corner_radius": 0,
+      "z_start": 0,
+      "height": 20
+    },
+    {
+      "type": "pocket_rect",
+      "name": "Center_Pocket",
+      "cx": 0,
+      "cy": 0,
+      "length": 50,
+      "width": 36,
+      "corner_radius": 5,
+      "z_top": 20,
+      "depth": 8
+    },
+    {
+      "type": "hole_pattern_rect",
+      "name": "Mount_Hole_D8",
+      "x0": -38,
+      "y0": -28,
+      "nx": 2,
+      "ny": 2,
+      "dx": 76,
+      "dy": 56,
+      "z_top": 20,
+      "diameter": 8,
+      "depth": 20,
+      "through": true,
+      "hole_type": "simple"
+    }
+  ],
+  "machining": [
+    {
+      "type": "facing",
+      "name": "OP10_Face_Top",
+      "tool_number": 1,
+      "tool_type": "endmill",
+      "tool_diameter": 8,
+      "x_min": -50,
+      "x_max": 50,
+      "y_min": -40,
+      "y_max": 40,
+      "z_top": 20,
+      "z_bottom": 20,
+      "stepdown": 1,
+      "stepover": 6,
+      "spindle_rpm": 3200,
+      "feed_cut": 500,
+      "feed_plunge": 180
+    },
+    {
+      "type": "pocket_rect",
+      "name": "OP20_Pocket_50x36_D8",
+      "tool_number": 1,
+      "tool_type": "endmill",
+      "tool_diameter": 8,
+      "cx": 0,
+      "cy": 0,
+      "length": 50,
+      "width": 36,
+      "corner_radius": 5,
+      "z_top": 20,
+      "z_bottom": 12,
+      "stepdown": 2,
+      "stepover": 5,
+      "spindle_rpm": 3200,
+      "feed_cut": 400,
+      "feed_plunge": 150
+    },
+    {
+      "type": "drill",
+      "name": "OP30_Drill_4xD8",
+      "tool_number": 2,
+      "tool_type": "drill",
+      "tool_diameter": 8,
+      "z_top": 20,
+      "depth": 20,
+      "through": true,
+      "peck_depth": 4,
+      "spindle_rpm": 1500,
+      "feed_cut": 120,
+      "hole_feature_names": [
+        "Mount_Hole_D8_1",
+        "Mount_Hole_D8_2",
+        "Mount_Hole_D8_3",
+        "Mount_Hole_D8_4"
+      ]
+    }
+  ]
+}

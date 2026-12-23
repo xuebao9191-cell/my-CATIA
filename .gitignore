@@ -1,0 +1,5 @@
+# 忽略本地敏感配置（包含用户 API Key）及运行输出文件
+CatiaAICADCAM/config.json
+CatiaAICADCAM/output/
+*.user
+*.suo
