@@ -8,7 +8,7 @@ if not exist "%CSC%" (
     exit /b 1
 )
 
-echo 正在编译 CatiaAICADCAM.exe ...
+echo 正在编译 CatiaAICADCAM v2.0 ...
 set ICON_ARG=
 if exist "%~dp0assets\thanos_icon.ico" set ICON_ARG=/win32icon:"%~dp0assets\thanos_icon.ico"
 "%CSC%" /nologo /target:winexe /optimize+ %ICON_ARG% ^
@@ -20,10 +20,13 @@ if exist "%~dp0assets\thanos_icon.ico" set ICON_ARG=/win32icon:"%~dp0assets\than
   /reference:System.Web.Extensions.dll ^
   "%~dp0src\Models.cs" ^
   "%~dp0src\PromptAndAiClient.cs" ^
+  "%~dp0src\LocalTextParser.cs" ^
+  "%~dp0src\LocalImageAndDxfEngine.cs" ^
   "%~dp0src\CatiaCadEngine.cs" ^
   "%~dp0src\CamToolpathEngine.cs" ^
   "%~dp0src\CatiaCamEngine.cs" ^
   "%~dp0src\GCodePostProcessor.cs" ^
+  "%~dp0src\FeatureEditorDialog.cs" ^
   "%~dp0src\MainForm.cs" ^
   "%~dp0src\Program.cs"
 
