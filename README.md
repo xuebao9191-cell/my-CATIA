@@ -4,7 +4,7 @@ CATIA V5 二次开发脚本（VBA / EKL）、学习笔记与模型归档示例�
 
 ## 从这里开始
 
-- [**CatiaAICADCAM v2.0 桌面软件（离线免 Key 文字/图片/DXF 转 3D 建模 + 可选加工 G 代码）**](CatiaAICADCAM/README.md)：免安装 Windows 原生软件（`CatiaAICADCAM/CatiaAICADCAM.exe`），支持纯本地离线文字解析、图片轮廓/圆孔识别、DXF 1:1 导入、可视化特征搭积木与独立【仅生成 3D 零件】按钮，并保留可选 DeepSeek/免 Key AI 与 Fanuc/广数 GSK 后处理。
+- [**CatiaAICADCAM v2.1 桌面软件与 MCP 服务**](CatiaAICADCAM/README.md)：免安装 Windows 原生桌面软件（`CatiaAICADCAM.exe`）+ **通用双模 MCP Server（`CatiaMcpServer.exe`，详见 [MCP 接入指南](CatiaAICADCAM/MCP_GUIDE.md)）**，支持纯本地离线文字/图片/DXF 转 3D 建模、独立【仅生成 3D 零件】按钮、Fanuc/广数 GSK 后处理，并可直连 Antigravity / Claude / Gemini / GPT / Cherry Studio（豆包、DeepSeek、DSH 等全模型）。
 - [**更新日志（CHANGELOG）**](CHANGELOG.md)：历次版本更新说明与实机验证记录。
 - [导入与启动指南](IMPORT_GUIDE.md)：VBA、EKL、模型文件分别如何加载。
 - [VBA 脚本目录](scripts/VBA/)：CATIA 自动化宏。

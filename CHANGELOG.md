@@ -1,6 +1,26 @@
 # 更新日志（CHANGELOG）
 
-记录本仓库（尤其是 `CatiaAICADCAM` 桌面软件）每一次推送的功能新增、问题修复与实机验证情况。
+记录本仓库（尤其是 `CatiaAICADCAM` 桌面软件与 `CatiaMcpServer` MCP 服务）每一次推送的功能新增、问题修复与实机验证情况。
+
+---
+
+## v2.1.0（2026-12-26）— 新增全平台通用 CATIA V5 双模 MCP Server
+### 新增功能
+- **新增零依赖原生 MCP Server**（`CatiaAICADCAM/CatiaMcpServer.exe`，源码 `src/mcp/CatiaMcpServer.cs` & `CatiaMcpTools.cs`）：
+  - **双传输协议支持**：默认标准 **MCP `stdio`**（JSON-RPC 2.0，UTF-8 无 BOM + 专用 STA COM 线程调度），并支持 `--http --port 8765` 启动 **Streamable HTTP（MCP 2025-03-26）** 服务（`/mcp`、`/health`、CORS）。
+  - **内置 8 个 CATIA V5 MCP 工具**：`catia_status`、`catia_build_part`、`catia_build_from_text`、`catia_build_from_image_or_dxf`、`catia_generate_cam_and_gcode`、`catia_measure_part`、`catia_export_cad`（导出 STEP/STL/IGES）、`catia_run_catscript`（任意自定义 CATScript 执行）。
+- **新增全平台接入模板与指南**：
+  - `CatiaAICADCAM/MCP_GUIDE.md`：涵盖 Antigravity、Claude Desktop/Code、Gemini CLI、OpenAI Codex/GPT、以及通过 Cherry Studio / Trae / Cursor 统一接入 **豆包、DeepSeek、DSH、Gemini、GPT、Claude** 的详细步骤。
+  - `CatiaAICADCAM/mcp_configs/`：`mcp_universal_stdio.json`、`mcp_universal_http.json`、`codex_config.toml`。
+  - `CatiaAICADCAM/启动MCP_HTTP服务.bat` 与 `build_mcp.bat`（并集成到 `build.bat` 一键双端编译）。
+- **代码架构重构**：抽离公共管线模块 `src/PipelineRunner.cs`，让桌面端与 MCP 端共用同一套经过验证的 CATIA V5 CAD/CAM 引擎。
+
+### 修复与优化
+- 修复 `LocalTextParser.cs` 中当中文描述出现逗号分隔修饰语（如 `圆周均布6个直径8通孔，分度圆68`）时误拆为两组孔阵列的问题，自动合并修饰子句。
+
+### 实机验证（CATIA V5R20）
+- 通过真实 MCP `stdio` JSON-RPC 2.0 连续调用 `initialize` → `tools/list` → `catia_status` → `catia_build_from_text` → `catia_measure_part`（体积 `98,825.87 mm³` / 表面积 `20,424.28 mm²`）→ `catia_export_cad`（导出 `Local_Flange.stp`，`30,072 bytes`），全部一次通过。
+- 通过 `Streamable HTTP` 模式（`--http`）实测 `GET /health`、`POST /mcp`（`initialize` & `tools/list`）返回 `200 OK`。
 
 ---
 

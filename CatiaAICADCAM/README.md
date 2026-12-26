@@ -1,6 +1,8 @@
-# CatiaAICADCAM v2.0 — CATIA V5R20 纯本地离线建模 · 图片/DXF转3D · 加工G代码工作台
+# CatiaAICADCAM v2.1 — CATIA V5 离线建模 · 图片/DXF转3D · 加工G代码 · 通用 MCP Server
 
-面向 **CATIA V5R20（兼容中/英文界面）** 的零依赖 Windows 原生桌面软件：**无需 AI、无需 API Key、断网即可独立完成日常 3D 建模与数控编程**，同时也将 DeepSeek / 视觉 API / 免 Key 网页 AI 作为可选增强工具内置其中。
+面向 **CATIA V5 全系列（V5R19 ~ V5-6R2024，兼容中/英文界面）** 的零依赖 Windows 原生工具套件：
+- **桌面端**（`CatiaAICADCAM.exe`）：无需 AI、无需 API Key、断网即可独立完成日常 3D 建模与数控编程。
+- **MCP 服务端**（`CatiaMcpServer.exe`）：双模标准 MCP Server（`stdio` + `Streamable HTTP`），可直接接入 **Antigravity、Claude、Gemini、GPT、以及通过 Cherry Studio / Trae / Cursor 使用的豆包、DeepSeek、DSH** 等任意大模型，详见 [**MCP 全平台接入指南 (MCP_GUIDE.md)**](MCP_GUIDE.md)。
 
 > 零外部依赖：基于 Windows 自带 `.NET Framework 4.x` 编译，无需安装 Python 或 Node.js，双击 `CatiaAICADCAM.exe` 即可运行。
 

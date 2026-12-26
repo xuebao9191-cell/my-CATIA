@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "catia-v5": {
+      "command": "C:\\Users\\15207\\.gemini\\antigravity\\scratch\\my-CATIA\\CatiaAICADCAM\\CatiaMcpServer.exe",
+      "args": []
+    }
+  }
+}

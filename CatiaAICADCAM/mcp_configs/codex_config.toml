@@ -1,0 +1,4 @@
+# 添加到 ~/.codex/config.toml 即可让 OpenAI Codex CLI 直接操控本机 CATIA V5
+[mcp_servers.catia-v5]
+command = "C:\\Users\\15207\\.gemini\\antigravity\\scratch\\my-CATIA\\CatiaAICADCAM\\CatiaMcpServer.exe"
+args = []

@@ -268,8 +268,21 @@ namespace CatiaAICADCAM
                 info.Add(string.Format(Inv, "底板 {0:0.#}×{1:0.#}×{2:0.#}", baseL, baseW, baseH));
             }
 
-            // Split clauses to extract pockets, bores, slots, holes cleanly
-            string[] clauses = norm.Split(new char[] { ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            // Split clauses and merge modifier-only clauses (e.g., "分度圆68", "孔距100x60", "边距12", "R5") into the preceding clause!
+            string[] rawClauses = norm.Split(new char[] { ',', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var clauses = new List<string>();
+            foreach (string rc in rawClauses)
+            {
+                string trimmed = rc.Trim();
+                if (string.IsNullOrEmpty(trimmed)) continue;
+                bool isModifierOnly = clauses.Count > 0 &&
+                    Regex.IsMatch(trimmed, @"^(?:分度圆|PCD|节圆|分布圆|孔距|中心距|间距|边距|圆角|R|深|深度)\s*(?:直径|Ø|D)?\s*\d", RegexOptions.IgnoreCase) &&
+                    !Regex.IsMatch(trimmed, @"型腔|凹槽|方槽|腰形槽|键槽|中心孔|通孔|盲孔|沉头孔|阵列|均布|等分|凸台");
+                if (isModifierOnly)
+                    clauses[clauses.Count - 1] = clauses[clauses.Count - 1] + " " + trimmed;
+                else
+                    clauses.Add(trimmed);
+            }
             int pIdx = 1, hIdx = 1;
 
             foreach (string c in clauses)

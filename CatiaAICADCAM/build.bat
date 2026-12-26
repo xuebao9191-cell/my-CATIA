@@ -26,6 +26,7 @@ if exist "%~dp0assets\thanos_icon.ico" set ICON_ARG=/win32icon:"%~dp0assets\than
   "%~dp0src\CamToolpathEngine.cs" ^
   "%~dp0src\CatiaCamEngine.cs" ^
   "%~dp0src\GCodePostProcessor.cs" ^
+  "%~dp0src\PipelineRunner.cs" ^
   "%~dp0src\FeatureEditorDialog.cs" ^
   "%~dp0src\MainForm.cs" ^
   "%~dp0src\Program.cs"
@@ -37,3 +38,4 @@ if errorlevel 1 (
 )
 
 echo [编译成功] 已生成: %~dp0CatiaAICADCAM.exe
+call "%~dp0build_mcp.bat"
