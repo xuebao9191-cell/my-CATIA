@@ -1,0 +1,16 @@
+{
+  "part_name": "NACA4412_Wing_GitHub_V2",
+  "description": "NACA 4412 双段机翼，内翼上反 10°，外翼水平，转折站位 2500 mm，半翼展 6000 mm。",
+  "machine_type": "cad_only",
+  "wing_surface": {
+    "airfoil": "NACA4412",
+    "root_x_mm": 4000,
+    "root_y_mm": 0,
+    "root_z_mm": 2000,
+    "stations": [
+      { "span_mm": 0, "chord_mm": 1200, "incidence_deg": 3 },
+      { "span_mm": 2500, "chord_mm": 1033.3, "incidence_deg": 3, "sweep_deg": 7, "dihedral_deg": 10 },
+      { "span_mm": 6000, "chord_mm": 800, "incidence_deg": 0, "sweep_deg": 7, "dihedral_deg": 0 }
+    ]
+  }
+}

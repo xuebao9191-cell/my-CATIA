@@ -11,10 +11,11 @@ namespace CatiaAICADCAM.Mcp
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        internal static bool AllowScripts { get; set; }
+
         private static string DefaultOutDir()
         {
             string d = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "output", "mcp");
-            Directory.CreateDirectory(d);
             return d;
         }
 
@@ -36,6 +37,7 @@ namespace CatiaAICADCAM.Mcp
             {
                 double d;
                 if (double.TryParse(Convert.ToString(v, Inv), NumberStyles.Float, Inv, out d)) return d;
+                throw new ArgumentException(key + " 需要数值。");
             }
             return defVal;
         }
@@ -48,6 +50,7 @@ namespace CatiaAICADCAM.Mcp
                 if (v is bool) return (bool)v;
                 bool b;
                 if (bool.TryParse(Convert.ToString(v), out b)) return b;
+                throw new ArgumentException(key + " 需要布尔值。");
             }
             return defVal;
         }
@@ -58,7 +61,7 @@ namespace CatiaAICADCAM.Mcp
 
             tools.Add(MakeTool(
                 "catia_status",
-                "连接或自动启动本地 CATIA V5（兼容 V5R19~V5-6R2024），查询版本信息、当前活动文档以及已打开文档列表。Connect/launch local CATIA V5 and inspect version and open documents.",
+                "连接或自动启动本地 CATIA V5，查询版本、活动文档与已打开文档列表。",
                 new Dictionary<string, object>
                 {
                     { "launch_if_closed", Prop("boolean", "若 CATIA 未打开是否自动启动（默认 true）") }
@@ -66,12 +69,28 @@ namespace CatiaAICADCAM.Mcp
                 new string[0]
             ));
 
+            tools.Add(MakeTool("catia_list_templates",
+                "列出参数化曲面模板、默认尺寸（毫米）、名称与约束。只读，不启动 CATIA。",
+                new Dictionary<string, object>(), new string[0]));
+            tools.Add(MakeTool("catia_build_from_template",
+                "选择本机模板，只覆盖需要变化的尺寸，生成新的可编辑 CATPart。check_only 可在连接 CATIA 前检查参数。",
+                new Dictionary<string, object> {
+                    { "template", Prop("string", "来自 catia_list_templates 的模板名，如 06_surface_two_panel_wing") },
+                    { "part_name", Prop("string", "新零件名，不含路径与扩展名") },
+                    { "parameters_mm", new Dictionary<string, object> {
+                        { "type", "object" }, { "description", "毫米数值，如 tip_span 为 6300。省略的参数使用模板默认值。" },
+                        { "additionalProperties", new Dictionary<string, object> { { "type", "number" } } }
+                    } },
+                    { "check_only", Prop("boolean", "只检查模板与尺寸，不生成文件，默认 false") },
+                    { "output_dir", Prop("string", "可选输出目录") }
+                }, new[] { "template", "part_name" }));
+
             tools.Add(MakeTool(
                 "catia_build_part",
-                "在 CATIA V5 中根据结构化 JSON 参数化特征仅生成可编辑 3D 零件（.CATPart，不算刀路），并返回实测体积(mm³)和特征数。支持特征类型：pad_rect, pad_circle, pad_polygon, pocket_rect, pocket_circle, pocket_slot, pocket_polygon, hole, hole_pattern_circular, hole_pattern_rect, shaft_revolve, groove_revolve。",
+                "在 CATIA V5 中根据结构化 JSON 参数化特征仅生成可编辑 3D 零件（.CATPart，不算刀路），并返回实测体积(mm³)或曲面面积(m²)和特征数。支持独立 wing_surface、surface_workflow。支持特征类型：pad_rect, pad_circle, pad_polygon, pocket_rect, pocket_circle, pocket_slot, pocket_polygon, hole, hole_pattern_circular, hole_pattern_rect, shaft_revolve, groove_revolve。",
                 new Dictionary<string, object>
                 {
-                    { "project_json", Prop("string", "完整的 PartProjectSpec JSON 字符串，包含 part_name, machine_type(mill_3axis|lathe_2axis), stock, features 数组（单位 mm）。") },
+                    { "project_json", Prop("string", "完整的 PartProjectSpec JSON 字符串，包含 part_name, 以及 features、wing_surface、surface_workflow 三者之一（单位 mm）。") },
                     { "output_dir", Prop("string", "可选输出目录，默认输出到程序目录 output/mcp") }
                 },
                 new string[] { "project_json" }
@@ -121,7 +140,7 @@ namespace CatiaAICADCAM.Mcp
 
             tools.Add(MakeTool(
                 "catia_measure_part",
-                "测量当前 CATIA V5 活动零件的实体体积(mm³)、表面积(mm²)，并列出主零件体（MainBody）中的全部特征树节点。",
+                "测量活动零件的工作台输出或主实体。按输出返回体积(mm³)、面积(mm²)和特征。独立曲面没有体积。",
                 new Dictionary<string, object>(),
                 new string[0]
             ));
@@ -138,7 +157,7 @@ namespace CatiaAICADCAM.Mcp
                 new string[0]
             ));
 
-            tools.Add(MakeTool(
+            if (AllowScripts) tools.Add(MakeTool(
                 "catia_run_catscript",
                 "高级工具：直接在运行中的 CATIA V5 内部脚本引擎执行自定义 VBScript/CATScript 代码（适用于放样、扫掠、加强筋、抽壳、复杂倒角圆角、装配体等任意高级 CATIA 自动化）。",
                 new Dictionary<string, object>
@@ -158,10 +177,13 @@ namespace CatiaAICADCAM.Mcp
 
         private static Dictionary<string, object> MakeTool(string name, string desc, Dictionary<string, object> props, string[] required)
         {
+            bool readOnly = name == "catia_status" || name == "catia_list_templates" || name == "catia_measure_part";
             return new Dictionary<string, object>
             {
                 { "name", name },
                 { "description", desc },
+                { "annotations", new Dictionary<string, object> { { "readOnlyHint", readOnly },
+                    { "destructiveHint", name == "catia_run_catscript" }, { "openWorldHint", name == "catia_run_catscript" } } },
                 {
                     "inputSchema", new Dictionary<string, object>
                     {
@@ -215,24 +237,45 @@ namespace CatiaAICADCAM.Mcp
                     }));
                 }
 
+                case "catia_list_templates":
+                    return js.Serialize(new { templates = ParameterTable.Catalog() });
+
+                case "catia_build_from_template":
                 case "catia_build_part":
                 {
-                    string json = GetStr(args, "project_json", "");
-                    string outDir = GetStr(args, "output_dir", DefaultOutDir());
-                    var spec = JsonFormatter.DeserializeProject(json);
-                    var cfg = AppConfig.Load();
-                    cfg.GenerateCatiaProcess = false;
-                    var res = PipelineRunner.ExecuteProject(spec, cfg, outDir, true, log);
-                    return JsonFormatter.Format(js.Serialize(new Dictionary<string, object>
+                    PartProjectSpec spec;
+                    if (toolName == "catia_build_from_template")
                     {
-                        { "success", res.Success },
-                        { "part_name", spec.part_name },
-                        { "part_path", res.PartPath },
-                        { "catscript_path", res.CatScriptPath },
-                        { "feature_count", res.CreatedFeatureCount },
-                        { "measured_volume_mm3", Math.Round(res.MeasuredVolumeMm3, 2) },
-                        { "logs", logLines }
-                    }));
+                        var template = ParameterTable.Open(GetStr(args, "template", ""));
+                        var values = new Dictionary<string, double>();
+                        object raw;
+                        if (args.TryGetValue("parameters_mm", out raw))
+                        {
+                            var inputs = raw as Dictionary<string, object>;
+                            if (inputs == null) throw new ArgumentException("parameters_mm 必须是对象。");
+                            foreach (var pair in inputs)
+                            {
+                                object n = pair.Value;
+                                if (!(n is int || n is long || n is double || n is decimal))
+                                    throw new ArgumentException(pair.Key + " 应为毫米数值。");
+                                values.Add(pair.Key, Convert.ToDouble(n, Inv));
+                            }
+                        }
+                        spec = template.Create(GetStr(args, "part_name", ""), values);
+                        if (GetBool(args, "check_only", false))
+                            return js.Serialize(new { success = true, check_only = true, part_name = spec.part_name,
+                                parameters_mm = spec.surface_workflow.parameters_mm });
+                    }
+                    else spec = JsonFormatter.DeserializeProject(GetStr(args, "project_json", ""));
+
+                    var res = PipelineRunner.ExecuteProject(spec, AppConfig.Load(), GetStr(args, "output_dir", DefaultOutDir()), true, log);
+                    return js.Serialize(new {
+                        success = res.Success, part_name = spec.part_name, part_path = res.PartPath,
+                        catscript_path = res.CatScriptPath, feature_count = res.CreatedFeatureCount,
+                        parameters_mm = spec.surface_workflow == null ? null : spec.surface_workflow.parameters_mm,
+                        measured_volume_mm3 = res.MeasuredVolumeMm3 > 0 ? (double?)Math.Round(res.MeasuredVolumeMm3, 2) : null,
+                        surface_area_m2 = res.SurfaceAreaM2, logs = logLines
+                    });
                 }
 
                 case "catia_build_from_text":
@@ -292,8 +335,9 @@ namespace CatiaAICADCAM.Mcp
                         if (imgRes.PreviewOverlay != null)
                         {
                             overlayPath = Path.Combine(outDir, Path.GetFileNameWithoutExtension(filePath) + "_overlay.png");
-                            imgRes.PreviewOverlay.Save(overlayPath);
-                            imgRes.PreviewOverlay.Dispose();
+                            using (var overlay = imgRes.PreviewOverlay)
+                            using (var file = new FileStream(overlayPath, FileMode.CreateNew))
+                                overlay.Save(file, System.Drawing.Imaging.ImageFormat.Png);
                         }
                     }
                     log(sum);
@@ -320,6 +364,8 @@ namespace CatiaAICADCAM.Mcp
                     cfg.Controller = GetStr(args, "controller", "FANUC_MILL");
                     cfg.ZZeroMode = GetStr(args, "z_zero_mode", "top");
                     cfg.ProgramNumber = GetStr(args, "program_number", "O0001");
+                    if (!PipelineRunner.CanMachine(spec))
+                        throw new ArgumentException("当前方案没有可用加工工序。请使用 catia_build_part。");
                     cfg.GenerateCatiaProcess = true;
 
                     var res = PipelineRunner.ExecuteProject(spec, cfg, outDir, false, log);
@@ -346,31 +392,7 @@ namespace CatiaAICADCAM.Mcp
                     object activeDoc = ComHelper.GetProp(catia, "ActiveDocument");
                     string docName = Convert.ToString(ComHelper.GetProp(activeDoc, "Name"));
                     object part = ComHelper.GetProp(activeDoc, "Part");
-                    object mainBody = ComHelper.GetProp(part, "MainBody");
-
-                    object spa = ComHelper.Call(activeDoc, "GetWorkbench", "SPAWorkbench");
-                    object refBody = ComHelper.Call(part, "CreateReferenceFromObject", mainBody);
-                    object meas = ComHelper.Call(spa, "GetMeasurable", refBody);
-                    double volMm3 = Convert.ToDouble(ComHelper.GetProp(meas, "Volume")) * 1e9;
-                    double areaMm2 = Convert.ToDouble(ComHelper.GetProp(meas, "Area")) * 1e6;
-
-                    var featList = new List<string>();
-                    object shapes = ComHelper.GetProp(mainBody, "Shapes");
-                    int sc = Convert.ToInt32(ComHelper.GetProp(shapes, "Count"));
-                    for (int i = 1; i <= sc; i++)
-                    {
-                        object sh = ComHelper.Call(shapes, "Item", i);
-                        featList.Add(Convert.ToString(ComHelper.GetProp(sh, "Name")));
-                    }
-
-                    return JsonFormatter.Format(js.Serialize(new Dictionary<string, object>
-                    {
-                        { "document", docName },
-                        { "volume_mm3", Math.Round(volMm3, 2) },
-                        { "surface_area_mm2", Math.Round(areaMm2, 2) },
-                        { "feature_count", featList.Count },
-                        { "features", featList }
-                    }));
+                    return CatiaMeasurements.MeasureOutputs(js, activeDoc, docName, part);
                 }
 
                 case "catia_export_cad":
@@ -379,8 +401,12 @@ namespace CatiaAICADCAM.Mcp
                     string srcPath = GetStr(args, "source_path", "");
                     string outPath = GetStr(args, "output_path", "");
 
+                    if (fmt != "stp" && fmt != "stl" && fmt != "igs") throw new ArgumentException("导出格式应为 stp、stl 或 igs。");
+                    if (!string.IsNullOrEmpty(srcPath) && (!File.Exists(srcPath) ||
+                        !Path.GetExtension(srcPath).Equals(".CATPart", StringComparison.OrdinalIgnoreCase)))
+                        throw new ArgumentException("请指定已有的 CATPart 文件。");
                     object catia = ComHelper.ConnectOrLaunchCatia(log);
-                    object doc = !string.IsNullOrEmpty(srcPath) && File.Exists(srcPath)
+                    object doc = !string.IsNullOrEmpty(srcPath)
                         ? ComHelper.Call(ComHelper.GetProp(catia, "Documents"), "Open", srcPath)
                         : ComHelper.GetProp(catia, "ActiveDocument");
 
@@ -388,11 +414,15 @@ namespace CatiaAICADCAM.Mcp
                     string baseName = Path.GetFileNameWithoutExtension(docName);
                     if (string.IsNullOrEmpty(outPath))
                         outPath = Path.Combine(DefaultOutDir(), baseName + "." + fmt);
+                    outPath = Path.GetFullPath(outPath);
+                    if (!Path.GetExtension(outPath).Equals("." + fmt, StringComparison.OrdinalIgnoreCase))
+                        throw new ArgumentException("目标文件扩展名应与格式一致。");
+                    PipelineRunner.CheckNewFile(outPath);
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
-                    if (File.Exists(outPath)) File.Delete(outPath);
 
                     ComHelper.Call(doc, "ExportData", outPath, fmt);
                     long size = File.Exists(outPath) ? new FileInfo(outPath).Length : 0;
+                    if (size == 0) throw new IOException("CATIA 未输出有效的 " + fmt + " 文件。请确认导出模块可用。");
                     return JsonFormatter.Format(js.Serialize(new Dictionary<string, object>
                     {
                         { "success", File.Exists(outPath) },
@@ -405,6 +435,7 @@ namespace CatiaAICADCAM.Mcp
 
                 case "catia_run_catscript":
                 {
+                    if (!AllowScripts) throw new InvalidOperationException("当前服务未启用自定义 CATScript。");
                     string code = GetStr(args, "script_code", "");
                     if (string.IsNullOrWhiteSpace(code))
                         throw new Exception("script_code 不能为空。");

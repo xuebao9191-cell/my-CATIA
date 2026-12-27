@@ -833,7 +833,8 @@ namespace CatiaAICADCAM
                 MessageBox.Show("当前工程方案 JSON 有误：\r\n" + ex.Message, "方案错误", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            if (spec.features == null || spec.features.Count == 0)
+            partOnly = partOnly || !PipelineRunner.CanMachine(spec);
+            if (spec.surface_workflow == null && spec.wing_surface == null && (spec.features == null || spec.features.Count == 0))
             {
                 MessageBox.Show("当前还没有任何 3D 特征！\r\n请先在左侧输入文字点【本地解析】、导入图片/DXF、选择预设或在右侧【特征积木】添加特征。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
@@ -857,8 +858,12 @@ namespace CatiaAICADCAM
 
                     BeginInvoke(new Action(() =>
                     {
-                        _txtCatScript.Text = res.CatScriptContent;
-                        if (!partOnly)
+                        _txtCatScript.Text = res.CatScriptContent ?? "";
+                        if (res.SurfaceAreaM2.HasValue)
+                        {
+                            SetStatus(string.Format(Inv, "已生成曲面 · 面积 {0:0.000000} m² · {1}", res.SurfaceAreaM2.Value, Path.GetFileName(res.PartPath)));
+                        }
+                        else if (!partOnly)
                         {
                             _txtGCode.Text = res.GCodeContent;
                             _rightTabs.SelectedIndex = 2; // G-Code tab

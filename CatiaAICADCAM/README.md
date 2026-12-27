@@ -1,5 +1,15 @@
 # CatiaAICADCAM v2.1 — CATIA V5 离线建模 · 图片/DXF转3D · 加工G代码 · 通用 MCP Server
 
+## 参数化 MCP
+
+新增 [参数化 MCP](PARAMETRIC_MCP.md)，可读写原生尺寸、校验参数表、在副本改参并比较测量结果。提供离线轮廓图和 CATIA 实际视图。先运行 `build.bat` 从源码编译三个程序，或用 `build_parametric_mcp.bat` 单独生成 `CatiaParametricMcp.exe`。旧版二进制文件不含这些更改。
+
+- `.\CatiaParametricMcp.exe --print-config codex` 或 `--print-config json` 按本机目录生成配置。
+- `uv run examples/mcp_client.py --set tip_span=6300` 可离线查看机翼轮廓。
+- 通用 MCP 的任意脚本默认关闭，HTTP 限本机。新建零件会检查同名输出。详情见 [MCP 接入指南](MCP_GUIDE.md)。
+
+## 桌面应用
+
 面向 **CATIA V5 全系列（V5R19 ~ V5-6R2024，兼容中/英文界面）** 的零依赖 Windows 原生工具套件：
 - **桌面端**（`CatiaAICADCAM.exe`）：无需 AI、无需 API Key、断网即可独立完成日常 3D 建模与数控编程。
 - **MCP 服务端**（`CatiaMcpServer.exe`）：双模标准 MCP Server（`stdio` + `Streamable HTTP`），可直接接入 **Antigravity、Claude、Gemini、GPT、以及通过 Cherry Studio / Trae / Cursor 使用的豆包、DeepSeek、DSH** 等任意大模型，详见 [**MCP 全平台接入指南 (MCP_GUIDE.md)**](MCP_GUIDE.md)。

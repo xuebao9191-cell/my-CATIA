@@ -69,6 +69,70 @@ namespace CatiaAICADCAM
         public StockSpec stock = new StockSpec();
         public List<CadFeatureSpec> features = new List<CadFeatureSpec>();
         public List<CamOperationSpec> machining = new List<CamOperationSpec>();
+        public WingSurfaceSpec wing_surface;
+        public SurfaceWorkflowSpec surface_workflow;
+    }
+
+    public class SurfaceWorkflowSpec
+    {
+        public string template_label;
+        public Dictionary<string, ParameterInfoSpec> parameter_info;
+        public Dictionary<string, double> parameters_mm = new Dictionary<string, double>();
+        public List<SurfaceStepSpec> steps = new List<SurfaceStepSpec>();
+        public List<string> results = new List<string>();
+    }
+
+    public class ParameterInfoSpec
+    {
+        public string label;
+        public bool positive;
+        public string greater_than;
+    }
+
+    public class SurfaceStepSpec
+    {
+        public string id;
+        public string type;
+        public string name;
+        public List<string> inputs;
+        public List<string> guides;
+        public List<string> closing_points;
+        public List<List<object>> points;
+        public List<double> direction;
+        public List<int> color;
+        public object distance_mm;
+        public object other_mm;
+        public double angle_deg;
+        public double base_mm = 1000.0;
+        public double tolerance_mm = 0.1;
+        public int side = 1;
+        public bool closed;
+    }
+
+    public class WingSurfaceSpec
+    {
+        public string airfoil = "NACA4412";
+        public double root_x_mm;
+        public double root_y_mm;
+        public double root_z_mm;
+        public double root_chord_mm;
+        public double tip_chord_mm;
+        public double half_span_mm;
+        public double sweep_deg;
+        public double dihedral_deg;
+        public double root_incidence_deg;
+        public double tip_incidence_deg;
+        public List<WingStationSpec> stations;
+    }
+
+    public class WingStationSpec
+    {
+        public double span_mm;
+        public double chord_mm;
+        public double incidence_deg;
+        // Angles for the segment from the previous station to this station.
+        public double sweep_deg;
+        public double dihedral_deg;
     }
 
     public class StockSpec
@@ -183,6 +247,7 @@ namespace CatiaAICADCAM
         public string GCodeContent = "";
         public string CatScriptContent = "";
         public double MeasuredVolumeMm3 = 0.0;
+        public double? SurfaceAreaM2;
         public int CreatedFeatureCount = 0;
         public int CreatedOperationCount = 0;
     }

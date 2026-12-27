@@ -1,76 +1,56 @@
-# CATIA V5 通用 MCP Server 接入指南（全平台模型通用）
+# 在 Windows 上连接 CATIA V5
 
-`CatiaMcpServer.exe` 是一个**零外部依赖、免装 Python/Node.js** 的 Windows 原生双模 MCP Server，支持 **CATIA V5 全系列（V5R19 ~ V5-6R2024）**。
+本仓库提供两个可以独立使用的 MCP 服务。只想用尺寸表、查看模型或比较两个变型时，先用[参数化服务](PARAMETRIC_MCP.md)即可。两套服务都复用同一组 CATIA V5 Automation 建模与测量代码。
 
-- **模式 1（默认，`stdio` 本地协议）**：直接运行 `CatiaMcpServer.exe`，适配所有桌面 AI 客户端和 CLI。
-- **模式 2（`Streamable HTTP`，MCP 2025-03-26）**：双击 `启动MCP_HTTP服务.bat`（或运行 `CatiaMcpServer.exe --http --port 8765`），暴露端点 `http://127.0.0.1:8765/mcp`（含 `/health` 健康检查与 CORS）。
+| 任务 | 可执行文件 | stdio 服务名 | 可选本机 HTTP 地址 |
+| --- | --- | --- | --- |
+| 模板、批量变型、改参另存、实测对比、PNG 视图 | `CatiaParametricMcp.exe` | `catia-parametric` | `http://127.0.0.1:8766/mcp` |
+| 基础建模、测量、格式导出、加工工艺 | `CatiaMcpServer.exe` | `catia-v5` | `http://127.0.0.1:8765/mcp` |
 
----
+## 连接方法
 
-## 一、 已暴露的 8 个 CATIA V5 MCP 工具
+在 Windows 的 `CatiaAICADCAM` 目录下运行，使用 .NET Framework 4.x 编译器。使用源码更新后先重新编译，仓库中已有的旧 EXE 可能不包含新增工具。
 
-| 工具名 | 功能 |
-| :--- | :--- |
-| `catia_status` | 检测/启动 CATIA V5，返回版本号和已打开文档列表 |
-| `catia_build_part` | 根据参数化 JSON **仅生成可编辑 3D 零件（`.CATPart`）**，返回实测体积（不算刀路） |
-| `catia_build_from_text` | 用本地中文引擎直接一句话生成 3D 零件（可选是否附带加工） |
-| `catia_build_from_image_or_dxf` | 读取本地 2D 图片或 `.dxf` 图纸离线提取轮廓与圆孔并转 3D 零件 |
-| `catia_generate_cam_and_gcode` | 生成 `.CATProcess`、导出 `.aptsource` 并输出 **Fanuc / 广数 GSK** G 代码 |
-| `catia_measure_part` | 测量当前活动零件的体积（`mm³`）、表面积（`mm²`）与特征树清单 |
-| `catia_export_cad` | 一键导出当前零件为 `.stp` / `.stl` / `.igs` |
-| `catia_run_catscript` | 直接在 CATIA 内部执行任意自定义 VBScript/CATScript（放样、扫掠、加强筋、装配等） |
-
----
-
-## 二、 各大 AI 平台接入方法
-
-> 请将下方路径中的 `你的目录` 替换为你本机实际存放 `CatiaMcpServer.exe` 的路径（例如 `C:\\Users\\15207\\.gemini\\antigravity\\scratch\\my-CATIA\\CatiaAICADCAM\\CatiaMcpServer.exe`）。
-
-### 1. Antigravity（已自动为你配置好）
-配置文件路径：`~/.gemini/config/mcp_config.json`（Windows：`C:\Users\你的用户名\.gemini\config\mcp_config.json`）
-```json
-{
-  "mcpServers": {
-    "catia-v5": {
-      "command": "C:\\Users\\15207\\.gemini\\antigravity\\scratch\\my-CATIA\\CatiaAICADCAM\\CatiaMcpServer.exe",
-      "args": []
-    }
-  }
-}
-```
-> 在 Antigravity 右上角 `... → MCP Servers` 中即可查看并刷新已加载的 `catia-v5` 工具。
-
-### 2. Claude Desktop / Claude Code
-- **Claude Desktop**：编辑 `%APPDATA%\Claude\claude_desktop_config.json`，粘贴 `mcp_configs/mcp_universal_stdio.json` 内容，重启 Claude Desktop。
-- **Claude Code**：在终端执行：
-  ```bash
-  claude mcp add catia-v5 -- "C:\Users\15207\.gemini\antigravity\scratch\my-CATIA\CatiaAICADCAM\CatiaMcpServer.exe"
-  ```
-
-### 3. Gemini CLI
-编辑 `~/.gemini/settings.json`，加入 `mcpServers`：
-```json
-{
-  "mcpServers": {
-    "catia-v5": {
-      "command": "C:\\Users\\15207\\.gemini\\antigravity\\scratch\\my-CATIA\\CatiaAICADCAM\\CatiaMcpServer.exe"
-    }
-  }
-}
+```powershell
+.\build.bat
+.\CatiaParametricMcp.exe --print-config codex
+.\CatiaMcpServer.exe --print-config codex
 ```
 
-### 4. GPT（OpenAI Codex CLI / 支持 MCP 的桌面端）
-- **OpenAI Codex CLI**：将 `mcp_configs/codex_config.toml` 的内容添加到 `~/.codex/config.toml`。
-- **支持远程/本地 HTTP MCP 的客户端**：先双击 `启动MCP_HTTP服务.bat`，填入端点 `http://127.0.0.1:8765/mcp`。
+根据需要把一段或两段输出合并到 [Codex 的 MCP 配置](https://developers.openai.com/codex/mcp/) 中，保留其他服务。需要 `mcpServers` JSON 的客户端，把 `codex` 换成 `json`，把相应服务放在同一个 `mcpServers` 对象中。`--print-config` 只打印配置，不会改动客户端设置。配置仅包含程序路径、启动参数和可选超时值，不需要填写模型 API 密钥。
 
-### 5. 豆包 / DeepSeek / DSH / 通义千问 / GPT / Gemini / Claude 全模型统一接入（最推荐！）
-> **说明**：纯浏览器打开的云端网页（如豆包网页版、DeepSeek 网页版、ChatGPT 网页版）受浏览器安全沙箱限制，无法直接访问你电脑本地的 `127.0.0.1` 或本地 EXE。
+优先使用 stdio，客户端按需启动程序。控制台只输出 JSON-RPC 消息，诊断信息走标准错误流。首次连接可以先调用 `catia_list_templates` 或 `catia_param_templates`，这两个调用不会启动 CATIA。需要只读会话时在输出配置前加 `--read-only`，例如 `.\CatiaParametricMcp.exe --read-only --print-config json`。只读模式同时限制工具列表和实际调用。
 
-要让 **豆包（火山引擎）、DeepSeek、DSH、Gemini、GPT、Claude** 全部直接驱动你本机的 CATIA V5，最省心的方法是使用任一支持本地 MCP 的桌面聚合客户端：
-- **Cherry Studio（开源免费，强烈推荐）**：
-  1. 在模型服务商里启用 **豆包 / DeepSeek / Gemini / OpenAI / Claude / 自定义兼容服务（如 DSH）**；
-  2. 打开 `设置 → MCP 服务器 → 添加服务器`：
-     - 类型选 **`STDIO`**，命令填 `CatiaMcpServer.exe` 的完整路径；
-     - 或先运行 `启动MCP_HTTP服务.bat`，类型选 **`Streamable HTTP`**，URL 填 `http://127.0.0.1:8765/mcp`；
-  3. 聊天窗口勾选启用 `catia-v5` MCP，即可直接发文字或上传工程图纸让**任意模型**实时操控本机 CATIA V5！
-- **Cursor / Windsurf / Trae（字节跳动出品，原生集成豆包与 DeepSeek）/ Cline**：均直接支持粘贴 `mcp_configs/mcp_universal_stdio.json` 或 `mcp_universal_http.json`。
+## 通用版工具
+
+| 工具 | 操作 |
+| --- | --- |
+| `catia_status` | 检查本机 CATIA 版本和打开的文档。传 `{"launch_if_closed":false}` 可避免自动启动 |
+| `catia_list_templates` | 列出曲面模板、默认尺寸和约束 |
+| `catia_build_from_template` | 接收 `template`、`part_name`、`parameters_mm`，可用 `check_only:true` 先离线校验 |
+| `catia_build_part` | 用 `project_json` 字符串生成零件。支持基础特征、站位机翼或通用曲面流程 |
+| `catia_build_from_text` | 解析本地中文机械描述。默认只生成零件 |
+| `catia_build_from_image_or_dxf` | 尝试从简单平面轮廓图片或 ASCII DXF 拉伸，须核对尺寸、孔和轮廓 |
+| `catia_measure_part` | 读取当前活动 CATPart 的主实体或工作台记录的输出 |
+| `catia_export_cad` | 将活动零件或指定 CATPart 导出为 `stp`、`igs` 或 `stl`，目标文件必须尚不存在 |
+| `catia_generate_cam_and_gcode` | 对含加工工序的基础零件生成工艺和加工文件，实际加工前须另行仿真和审查 |
+
+通用版只读会话仅提供状态、模板列表和测量。通用版 stdio 另有 `--allow-scripts` 选项，默认关闭。启用后客户端可运行自定义 CATScript，限可信的本机客户端和已审阅的脚本。HTTP、只读会话和参数化版不提供该执行入口。
+
+## 可选 HTTP
+
+```powershell
+.\CatiaMcpServer.exe --http --port 8765
+.\CatiaParametricMcp.exe --http --port 8766
+```
+
+每条命令独立运行。用 `GET /health` 查看服务名称、版本、只读状态和开放的工具数。客户端向 `/mcp` 发送 `application/json` 请求。服务为无会话的本机 Streamable HTTP 模式，不提供独立的 GET 事件流，收到通知返回 202。只绑定 `127.0.0.1`，拒绝带浏览器 Origin 的请求。此模式没有远程访问鉴权，不要进行公网转发。按 Ctrl+C 停止服务。
+
+## 常见问题
+
+- 查不到参数工具时，确认已重新编译并选中了 `CatiaParametricMcp.exe`。移动目录后重新生成配置。
+- 显示输出已存在时，请更改零件名或使用新的输出目录。两套服务与桌面端串行使用 CATIA。另一个服务正操作 CATIA 时请稍后重试。
+- 新生成的曲面没有实体体积。面积单位以返回值的字段后缀为准。查看图形时，`preview` 是输入轮廓，`view` 来自 CATIA 临时副本的实际视口。
+- 首次启动 CATIA、复杂放样和整表建模需要时间，客户端超时后先检查输出目录，避免重复创建。支持范围以本机 CATIA 版本和许可为准。
+
+可用 `uv run tests/mcp_sdk.py` 通过官方 Python SDK 验证两套服务、两种传输和只读限制。实机示例与参数字典见[参数化版指南](PARAMETRIC_MCP.md)。

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "catia-parametric": {
+      "command": "C:\\Tools\\my-CATIA\\CatiaAICADCAM\\CatiaParametricMcp.exe",
+      "args": []
+    }
+  }
+}

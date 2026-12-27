@@ -1,0 +1,892 @@
+{
+  "part_name": "Parametric_Seat_V1",
+  "description": "曲面流程演示：双引导线座壳、修剪、加厚及侧架。外形参考公开座椅作品，尺寸为示例设定。",
+  "machine_type": "cad_only",
+  "surface_workflow": {
+    "template_label": "曲面座椅",
+    "parameter_info": {
+      "seat_width": {"label": "座椅宽度", "positive": true},
+      "shell_thickness": {"label": "座壳厚度", "positive": true},
+      "front_edge_y": {"label": "前缘 Y 坐标"},
+      "frame_thickness": {"label": "侧架厚度", "positive": true},
+      "frame_edge_radius": {"label": "侧架圆角半径", "positive": true}
+    },
+    "parameters_mm": {
+      "seat_width": 560,
+      "shell_thickness": 9,
+      "front_edge_y": -226,
+      "frame_thickness": 22,
+      "frame_edge_radius": 3
+    },
+    "steps": [
+      {
+        "id": "seat_section_01",
+        "type": "spline",
+        "name": "座壳截面 01",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.463
+            },
+            -245,
+            429
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.25465
+            },
+            -245,
+            422.43
+          ],
+          [
+            0,
+            -245,
+            420
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.25465
+            },
+            -245,
+            422.43
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.463
+            },
+            -245,
+            429
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_02",
+        "type": "spline",
+        "name": "座壳截面 02",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.47
+            },
+            -172,
+            418
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.2585
+            },
+            -172,
+            409.24
+          ],
+          [
+            0,
+            -172,
+            406
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.2585
+            },
+            -172,
+            409.24
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.47
+            },
+            -172,
+            418
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_03",
+        "type": "spline",
+        "name": "座壳截面 03",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.467
+            },
+            -54,
+            420
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.25685
+            },
+            -54,
+            410.51
+          ],
+          [
+            0,
+            -54,
+            407
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.25685
+            },
+            -54,
+            410.51
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.467
+            },
+            -54,
+            420
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_04",
+        "type": "spline",
+        "name": "座壳截面 04",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.453
+            },
+            72,
+            437
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.24915
+            },
+            72,
+            424.59
+          ],
+          [
+            0,
+            72,
+            420
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.24915
+            },
+            72,
+            424.59
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.453
+            },
+            72,
+            437
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_05",
+        "type": "spline",
+        "name": "座壳截面 05",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.447
+            },
+            171,
+            473
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.24585
+            },
+            171,
+            459.13
+          ],
+          [
+            0,
+            171,
+            454
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.24585
+            },
+            171,
+            459.13
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.447
+            },
+            171,
+            473
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_06",
+        "type": "spline",
+        "name": "座壳截面 06",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.439
+            },
+            228,
+            536
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.24145
+            },
+            228,
+            527.24
+          ],
+          [
+            0,
+            228,
+            524
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.24145
+            },
+            228,
+            527.24
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.439
+            },
+            228,
+            536
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_07",
+        "type": "spline",
+        "name": "座壳截面 07",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.427
+            },
+            266,
+            642
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.23485
+            },
+            266,
+            634.7
+          ],
+          [
+            0,
+            266,
+            632
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.23485
+            },
+            266,
+            634.7
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.427
+            },
+            266,
+            642
+          ]
+        ]
+      },
+      {
+        "id": "seat_section_08",
+        "type": "spline",
+        "name": "座壳截面 08",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.412
+            },
+            283,
+            765
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.2266
+            },
+            283,
+            758.43
+          ],
+          [
+            0,
+            283,
+            756
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.2266
+            },
+            283,
+            758.43
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.412
+            },
+            283,
+            765
+          ]
+        ]
+      },
+      {
+        "id": "left_rail",
+        "type": "spline",
+        "name": "座壳左引导线",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.463
+            },
+            -245,
+            429
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.47
+            },
+            -172,
+            418
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.467
+            },
+            -54,
+            420
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.453
+            },
+            72,
+            437
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.447
+            },
+            171,
+            473
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.439
+            },
+            228,
+            536
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.427
+            },
+            266,
+            642
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.412
+            },
+            283,
+            765
+          ]
+        ]
+      },
+      {
+        "id": "right_rail",
+        "type": "spline",
+        "name": "座壳右引导线",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.463
+            },
+            -245,
+            429
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.47
+            },
+            -172,
+            418
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.467
+            },
+            -54,
+            420
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.453
+            },
+            72,
+            437
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.447
+            },
+            171,
+            473
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.439
+            },
+            228,
+            536
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.427
+            },
+            266,
+            642
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.412
+            },
+            283,
+            765
+          ]
+        ]
+      },
+      {
+        "id": "shell_loft",
+        "type": "loft",
+        "inputs": [
+          "seat_section_01",
+          "seat_section_02",
+          "seat_section_03",
+          "seat_section_04",
+          "seat_section_05",
+          "seat_section_06",
+          "seat_section_07",
+          "seat_section_08"
+        ],
+        "name": "双引导线座壳放样",
+        "guides": [
+          "left_rail",
+          "right_rail"
+        ]
+      },
+      {
+        "id": "front_plane",
+        "type": "plane",
+        "name": "座壳前缘修剪平面",
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "distance_mm": "$front_edge_y"
+      },
+      {
+        "id": "trimmed_shell",
+        "type": "split",
+        "inputs": [
+          "shell_loft",
+          "front_plane"
+        ],
+        "name": "座壳前缘修剪",
+        "side": 1
+      },
+      {
+        "id": "seat_shell",
+        "type": "thicken",
+        "inputs": [
+          "trimmed_shell"
+        ],
+        "name": "座壳实体",
+        "distance_mm": "$shell_thickness",
+        "color": [
+          93,
+          112,
+          70
+        ]
+      },
+      {
+        "id": "frame_left_outline",
+        "type": "polyline",
+        "name": "侧架闭合轮廓",
+        "closed": true,
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -245,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -245,
+            559
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -212,
+            594
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            201,
+            594
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            237,
+            558
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            237,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            169,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            150,
+            507
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -150,
+            507
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -168,
+            22
+          ]
+        ]
+      },
+      {
+        "id": "frame_left_surface",
+        "type": "fill",
+        "inputs": [
+          "frame_left_outline"
+        ],
+        "name": "侧架填充面"
+      },
+      {
+        "id": "frame_left",
+        "type": "thicken",
+        "inputs": [
+          "frame_left_surface"
+        ],
+        "name": "侧架实体",
+        "distance_mm": "$frame_thickness",
+        "side": 1,
+        "color": [
+          236,
+          234,
+          222
+        ]
+      },
+      {
+        "id": "frame_right_outline",
+        "type": "polyline",
+        "name": "侧架闭合轮廓",
+        "closed": true,
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -245,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -245,
+            559
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -212,
+            594
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            201,
+            594
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            237,
+            558
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            237,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            169,
+            22
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            150,
+            507
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -150,
+            507
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -168,
+            22
+          ]
+        ]
+      },
+      {
+        "id": "frame_right_surface",
+        "type": "fill",
+        "inputs": [
+          "frame_right_outline"
+        ],
+        "name": "侧架填充面"
+      },
+      {
+        "id": "frame_right",
+        "type": "thicken",
+        "inputs": [
+          "frame_right_surface"
+        ],
+        "name": "侧架实体",
+        "distance_mm": "$frame_thickness",
+        "side": -1,
+        "color": [
+          236,
+          234,
+          222
+        ]
+      },
+      {
+        "id": "front_edge_probe",
+        "type": "point",
+        "name": "左侧架前缘探测点",
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -245,
+            245
+          ]
+        ]
+      },
+      {
+        "id": "left_frame_fillet",
+        "type": "fillet",
+        "inputs": [
+          "frame_left",
+          "front_edge_probe"
+        ],
+        "name": "侧架前缘圆角",
+        "distance_mm": "$frame_edge_radius",
+        "color": [
+          236,
+          234,
+          222
+        ]
+      },
+      {
+        "id": "bridge_outline",
+        "type": "polyline",
+        "name": "座壳支撑横梁轮廓",
+        "closed": true,
+        "points": [
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -193,
+            393
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -193,
+            393
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": 0.462
+            },
+            -147,
+            393
+          ],
+          [
+            {
+              "parameter": "seat_width",
+              "factor": -0.462
+            },
+            -147,
+            393
+          ]
+        ]
+      },
+      {
+        "id": "bridge_surface",
+        "type": "fill",
+        "inputs": [
+          "bridge_outline"
+        ],
+        "name": "横梁填充面"
+      },
+      {
+        "id": "front_bridge",
+        "type": "thicken",
+        "inputs": [
+          "bridge_surface"
+        ],
+        "name": "横梁实体",
+        "distance_mm": 28,
+        "color": [
+          236,
+          234,
+          222
+        ]
+      }
+    ],
+    "results": [
+      "seat_shell",
+      "left_frame_fillet",
+      "frame_right",
+      "front_bridge"
+    ]
+  }
+}

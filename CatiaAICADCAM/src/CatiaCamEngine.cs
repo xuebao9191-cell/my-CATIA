@@ -86,24 +86,11 @@ namespace CatiaAICADCAM
 
         public int BuildCatiaProcessAndApt(object catia, object partDoc, PartProjectSpec spec, List<string> createdHoleNames, string outDir, out string procPath, out string aptPath, Action<string> log)
         {
-            string safeName = string.IsNullOrWhiteSpace(spec.part_name) ? "AI_Part" : spec.part_name.Replace(" ", "_");
+            string safeName = CatiaCadEngine.SafeName(spec.part_name, "AI_Part", 1);
             procPath = Path.Combine(outDir, safeName + ".CATProcess");
             aptPath = Path.Combine(outDir, safeName + ".aptsource");
 
             object docs = ComHelper.GetProp(catia, "Documents");
-            int dCount = Convert.ToInt32(ComHelper.GetProp(docs, "Count"));
-            for (int i = dCount; i >= 1; i--)
-            {
-                try
-                {
-                    object d = ComHelper.Call(docs, "Item", i);
-                    string dn = Convert.ToString(ComHelper.GetProp(d, "Name"));
-                    if (dn.EndsWith(".CATProcess", StringComparison.OrdinalIgnoreCase))
-                        ComHelper.Call(d, "Close");
-                }
-                catch { }
-            }
-
             object part = ComHelper.GetProp(partDoc, "Part");
             object mainBody = ComHelper.GetProp(part, "MainBody");
             object shapes = ComHelper.GetProp(mainBody, "Shapes");
@@ -281,13 +268,13 @@ namespace CatiaAICADCAM
             }
 
             // Export APT source natively from CATIA V5R20!
-            if (File.Exists(aptPath)) File.Delete(aptPath);
+            PipelineRunner.CheckNewFile(aptPath);
             IManufacturingAPTGenerator aptGen = (IManufacturingAPTGenerator)prog1;
             object genData;
             aptGen.InitFileGenerator("APT", aptPath, out genData);
             aptGen.RunFileGenerator(genData);
 
-            if (File.Exists(procPath)) File.Delete(procPath);
+            PipelineRunner.CheckNewFile(procPath);
             ComHelper.Call(procDoc, "SaveAs", procPath);
 
             log("CATIA 加工工艺已保存: " + procPath);
