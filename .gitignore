@@ -3,3 +3,5 @@ CatiaAICADCAM/config.json
 CatiaAICADCAM/output/
 *.user
 *.suo
+CatiaAICADCAM/CatiaParametricMcp.exe
+CatiaAICADCAM/**/__pycache__/

@@ -22,7 +22,7 @@ namespace CatiaAICADCAM
         {
             return obj.GetType().InvokeMember(name, BindingFlags.InvokeMethod, null, obj, args);
         }
-        public static object ConnectOrLaunchCatia(Action<string> log)
+        public static object ConnectOrLaunchCatia(Action<string> log, bool suppressFileAlerts = false)
         {
             object catia = null;
             try
@@ -32,14 +32,17 @@ namespace CatiaAICADCAM
             }
             catch
             {
-                log("未检测到运行中的 CATIA，正在通过 COM 自动启动 CATIA V5R20（请稍候 10~20 秒）...");
+                log("未检测到运行中的 CATIA，正在通过 COM 自动启动 CATIA V5（请稍候 10~20 秒）...");
                 Type t = Type.GetTypeFromProgID("CATIA.Application");
                 if (t == null) throw new Exception("未在系统中找到 CATIA.Application COM 注册，请确认已安装 CATIA V5。");
                 catia = Activator.CreateInstance(t);
                 log("CATIA V5 启动成功！");
             }
             SetProp(catia, "Visible", true);
-            try { SetProp(catia, "DisplayFileAlerts", false); } catch { }
+            if (suppressFileAlerts)
+            {
+                try { SetProp(catia, "DisplayFileAlerts", false); } catch { }
+            }
             return catia;
         }
     }
@@ -53,7 +56,7 @@ namespace CatiaAICADCAM
 
         public string GeneratedCatScript { get { return _scriptLog.ToString(); } }
 
-        private string SafeName(string raw, string fallback, int idx)
+        internal static string SafeName(string raw, string fallback, int idx)
         {
             if (string.IsNullOrWhiteSpace(raw)) return fallback + "_" + idx;
             var sb = new StringBuilder();
@@ -254,7 +257,8 @@ namespace CatiaAICADCAM
             CreatedHoleNames.Add(hName);
         }
 
-        public object BuildPart(object catia, PartProjectSpec spec, string outDir, out string partPath, out double volumeMm3, out int featureCount, Action<string> log)
+        public object BuildPart(object catia, PartProjectSpec spec, string outDir, out string partPath, out double volumeMm3,
+            out int featureCount, Action<string> log, bool includeCamPlane = true)
         {
             _planeCache.Clear();
             _scriptLog.Clear();
@@ -275,21 +279,9 @@ namespace CatiaAICADCAM
             _scriptLog.AppendLine("    Dim geoSet As HybridBody : Set geoSet = part.HybridBodies.Add() : geoSet.Name = \"Ref_Geometry\"");
             _scriptLog.AppendLine("    Dim refXY As Reference : Set refXY = part.CreateReferenceFromObject(part.OriginElements.PlaneXY)");
 
-            // Close existing document with same filename
+            // Work in a fresh document. Never close an existing CATIA window by filename.
+            PipelineRunner.CheckNewFile(partPath);
             object docs = ComHelper.GetProp(catia, "Documents");
-            int dCount = Convert.ToInt32(ComHelper.GetProp(docs, "Count"));
-            for (int i = dCount; i >= 1; i--)
-            {
-                try
-                {
-                    object d = ComHelper.Call(docs, "Item", i);
-                    string dn = Convert.ToString(ComHelper.GetProp(d, "Name"));
-                    if (dn.Equals(safePartName + ".CATPart", StringComparison.OrdinalIgnoreCase))
-                        ComHelper.Call(d, "Close");
-                }
-                catch { }
-            }
-
             object partDoc = ComHelper.Call(docs, "Add", "Part");
             object part = ComHelper.GetProp(partDoc, "Part");
             object mainBody = ComHelper.GetProp(part, "MainBody");
@@ -306,13 +298,15 @@ namespace CatiaAICADCAM
             ComHelper.SetProp(geoSet, "Name", "Ref_Geometry");
             ComHelper.SetProp(part, "InWorkObject", mainBody);
 
-            // Always create Safety Plane for CAM
-            double zSafe = spec.stock.z_safe > 10 ? spec.stock.z_safe : (spec.stock.height + 30.0);
-            object plSafe = ComHelper.Call(hsf, "AddNewPlaneOffset", refPlaneXY, zSafe, false);
-            ComHelper.SetProp(plSafe, "Name", "Plane_Safety");
-            ComHelper.Call(geoSet, "AppendHybridShape", plSafe);
-            ComHelper.SetProp(part, "InWorkObject", mainBody);
-            ComHelper.Call(part, "Update");
+            if (includeCamPlane)
+            {
+                double zSafe = spec.stock.z_safe > 10 ? spec.stock.z_safe : (spec.stock.height + 30.0);
+                object plSafe = ComHelper.Call(hsf, "AddNewPlaneOffset", refPlaneXY, zSafe, false);
+                ComHelper.SetProp(plSafe, "Name", "Plane_Safety");
+                ComHelper.Call(geoSet, "AppendHybridShape", plSafe);
+                ComHelper.SetProp(part, "InWorkObject", mainBody);
+                ComHelper.Call(part, "Update");
+            }
 
             featureCount = 0;
             for (int i = 0; i < spec.features.Count; i++)
@@ -434,7 +428,7 @@ namespace CatiaAICADCAM
                 }
                 else
                 {
-                    log("  [警告] 暂不支持的特征类型，已跳过: " + fType);
+                    throw new ArgumentException("暂不支持的特征类型：" + fType);
                 }
             }
 
@@ -458,17 +452,11 @@ namespace CatiaAICADCAM
                 object meas = ComHelper.Call(spa, "GetMeasurable", refBody);
                 volumeMm3 = Convert.ToDouble(ComHelper.GetProp(meas, "Volume")) * 1e9;
             }
-            catch { }
+            catch (Exception ex) { throw new InvalidOperationException("无法测量新零件的实体体积。", ex); }
+            if (!SurfaceWorkflowPlan.IsFinite(volumeMm3) || volumeMm3 <= 0)
+                throw new InvalidOperationException("新零件没有有效的实体体积。");
 
-            try
-            {
-                object win = ComHelper.GetProp(catia, "ActiveWindow");
-                object viewer = ComHelper.GetProp(win, "ActiveViewer");
-                ComHelper.Call(viewer, "Reframe");
-            }
-            catch { }
-
-            if (File.Exists(partPath)) File.Delete(partPath);
+            PipelineRunner.CheckNewFile(partPath);
             ComHelper.Call(partDoc, "SaveAs", partPath);
 
             _scriptLog.AppendLine("    part.Update");

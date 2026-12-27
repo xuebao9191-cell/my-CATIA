@@ -1,0 +1,245 @@
+{
+  "part_name": "NACA4412_Wing_Workflow_V1",
+  "description": "通用曲面流程演示：在同一执行器内通过稳定引用、放样与接合重建双段机翼。",
+  "machine_type": "cad_only",
+  "surface_workflow": {
+    "template_label": "双段机翼 · NACA 4412",
+    "parameter_info": {
+      "root_chord": {"label": "翼根弦长", "positive": true},
+      "break_chord": {"label": "转折处弦长", "positive": true},
+      "tip_chord": {"label": "翼尖弦长", "positive": true},
+      "break_span": {"label": "转折站位", "positive": true},
+      "tip_span": {"label": "半翼展", "greater_than": "break_span"}
+    },
+    "parameters_mm": {
+      "root_chord": 1200,
+      "break_chord": 1033.3,
+      "tip_chord": 800,
+      "break_span": 2500,
+      "tip_span": 6000
+    },
+    "steps": [
+      {
+        "id": "master_airfoil",
+        "type": "naca4412",
+        "name": "NACA 4412 原始闭合翼型"
+      },
+      {
+        "id": "master_nose",
+        "type": "extremum",
+        "inputs": [
+          "master_airfoil"
+        ],
+        "name": "翼型前缘极值",
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "side": -1
+      },
+      {
+        "id": "root_nose",
+        "type": "point",
+        "name": "root 前缘",
+        "points": [
+          [
+            4000,
+            0,
+            2000
+          ]
+        ]
+      },
+      {
+        "id": "root_scaled",
+        "type": "scale",
+        "inputs": [
+          "master_airfoil",
+          "master_nose"
+        ],
+        "distance_mm": "$root_chord"
+      },
+      {
+        "id": "root_rotated",
+        "type": "rotate",
+        "inputs": [
+          "root_scaled",
+          "master_nose"
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 3
+      },
+      {
+        "id": "root_section",
+        "type": "translate",
+        "inputs": [
+          "root_rotated",
+          "master_nose",
+          "root_nose"
+        ],
+        "name": "root 翼型截面"
+      },
+      {
+        "id": "break_nose",
+        "type": "point",
+        "name": "break 前缘",
+        "points": [
+          [
+            {
+              "parameter": "break_span",
+              "factor": 0.1227845609029046,
+              "offset_mm": 4000
+            },
+            "$break_span",
+            {
+              "parameter": "break_span",
+              "factor": 0.17632698070846498,
+              "offset_mm": 2000
+            }
+          ]
+        ]
+      },
+      {
+        "id": "break_scaled",
+        "type": "scale",
+        "inputs": [
+          "master_airfoil",
+          "master_nose"
+        ],
+        "distance_mm": "$break_chord"
+      },
+      {
+        "id": "break_rotated",
+        "type": "rotate",
+        "inputs": [
+          "break_scaled",
+          "master_nose"
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "angle_deg": 3
+      },
+      {
+        "id": "break_section",
+        "type": "translate",
+        "inputs": [
+          "break_rotated",
+          "master_nose",
+          "break_nose"
+        ],
+        "name": "break 翼型截面"
+      },
+      {
+        "id": "tip_nose",
+        "type": "point",
+        "name": "tip 前缘",
+        "points": [
+          [
+            {
+              "parameter": "tip_span",
+              "factor": 0.1227845609029046,
+              "offset_mm": 4000
+            },
+            "$tip_span",
+            {
+              "parameter": "break_span",
+              "factor": 0.17632698070846498,
+              "offset_mm": 2000
+            }
+          ]
+        ]
+      },
+      {
+        "id": "tip_scaled",
+        "type": "scale",
+        "inputs": [
+          "master_airfoil",
+          "master_nose"
+        ],
+        "distance_mm": "$tip_chord"
+      },
+      {
+        "id": "tip_section",
+        "type": "translate",
+        "inputs": [
+          "tip_scaled",
+          "master_nose",
+          "tip_nose"
+        ],
+        "name": "tip 翼型截面"
+      },
+      {
+        "id": "inner_guide",
+        "type": "line",
+        "inputs": [
+          "root_nose",
+          "break_nose"
+        ],
+        "name": "前缘引导线"
+      },
+      {
+        "id": "inner_wing",
+        "type": "loft",
+        "inputs": [
+          "root_section",
+          "break_section"
+        ],
+        "closing_points": [
+          "root_nose",
+          "break_nose"
+        ],
+        "guides": [
+          "inner_guide"
+        ]
+      },
+      {
+        "id": "outer_guide",
+        "type": "line",
+        "inputs": [
+          "break_nose",
+          "tip_nose"
+        ],
+        "name": "前缘引导线"
+      },
+      {
+        "id": "outer_wing",
+        "type": "loft",
+        "inputs": [
+          "break_section",
+          "tip_section"
+        ],
+        "closing_points": [
+          "break_nose",
+          "tip_nose"
+        ],
+        "guides": [
+          "outer_guide"
+        ]
+      },
+      {
+        "id": "joined_wing",
+        "type": "join",
+        "inputs": [
+          "inner_wing",
+          "outer_wing"
+        ],
+        "name": "双段机翼曲面",
+        "color": [
+          210,
+          220,
+          230
+        ]
+      }
+    ],
+    "results": [
+      "joined_wing"
+    ]
+  }
+}

@@ -222,6 +222,8 @@ namespace CatiaAICADCAM
             if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath))
                 throw new Exception("请先选择一张 2D 轮廓图 / 俯视图 / 黑白图纸照片！");
 
+            FeatureRules.Positive(targetLengthMm, "图片标定宽度");
+            FeatureRules.Positive(thicknessMm, "拉伸厚度");
             Bitmap orig;
             using (var fs = new FileStream(imagePath, FileMode.Open, FileAccess.Read))
                 orig = new Bitmap(fs);
@@ -261,7 +263,7 @@ namespace CatiaAICADCAM
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
-                    bool isFg = invertMask ? (gray[x, y] >= thresh) : (gray[x, y] < thresh);
+                    bool isFg = invertMask ? (gray[x, y] > thresh) : (gray[x, y] <= thresh);
                     fg[x, y] = isFg;
                     if (isFg) fgCount++;
                 }
@@ -488,6 +490,7 @@ namespace CatiaAICADCAM
             if (string.IsNullOrWhiteSpace(dxfPath) || !File.Exists(dxfPath))
                 throw new Exception("DXF 文件不存在！");
 
+            FeatureRules.Positive(thicknessMm, "拉伸厚度");
             string[] lines = File.ReadAllLines(dxfPath);
             var loops = new List<List<double[]>>();
             var circles = new List<double[]>(); // [cx, cy, r]
